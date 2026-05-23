@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>AutoSLD Professional</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, Helvetica, sans-serif;
+    }
+
+    body{
+      background:#0b1118;
+      color:white;
+      overflow:hidden;
+    }
+
+    .container{
+      width:100%;
+      height:100vh;
+      display:grid;
+      grid-template-columns:400px 1fr;
+    }
+
+    /* LEFT PANEL */
+
+    .left-panel{
+      background:#111923;
+      padding:25px;
+      overflow-y:auto;
+      border-right:1px solid rgba(255,255,255,0.06);
+    }
+
+    .title{
+      margin-bottom:25px;
+    }
+
+    .title h1{
+      color:#00d9ff;
+      font-size:2.3rem;
+      text-shadow:0 0 12px #00d9ff;
+    }
+
+    .title p{
+      color:#9db5c4;
+      margin-top:8px;
+      font-size:14px;
+    }
+
+    .section-title{
+      color:#00d9ff;
+      margin-bottom:20px;
+      font-size:20px;
+    }
+
+    .input-group{
+      margin-bottom:18px;
+    }
+
+    .input-group label{
+      display:block;
+      margin-bottom:8px;
+      color:#aac2d0;
+      font-size:14px;
+    }
+
+    .input-group select,
+    .input-group input{
+      width:100%;
+      padding:14px;
+      border:none;
+      outline:none;
+      border-radius:12px;
+      background:#1b2736;
+      color:white;
+      font-size:15px;
+    }
+
+    .btn{
+      width:100%;
+      padding:15px;
+      border:none;
+      border-radius:14px;
+      background:linear-gradient(90deg,#00d9ff,#0066ff);
+      color:white;
+      font-weight:bold;
+      cursor:pointer;
+      transition:0.3s;
+      font-size:16px;
+    }
+
+    .btn:hover{
+      transform:translateY(-2px);
+      box-shadow:0 0 20px #00d9ff;
+    }
+
+    .appliance-list{
+      margin-top:25px;
+    }
+
+    .appliance-card{
+      background:#1b2736;
+      padding:15px;
+      border-radius:14px;
+      margin-bottom:12px;
+      border-left:4px solid #00d9ff;
+    }
+
+    .appliance-card h3{
+      color:#00d9ff;
+      margin-bottom:7px;
+    }
+
+    .stats{
+      margin-top:25px;
+      display:grid;
+      gap:15px;
+    }
+
+    .stat-card{
+      background:#1b2736;
+      border-radius:14px;
+      padding:18px;
+    }
+
+    .stat-card h3{
+      color:#00d9ff;
+      margin-bottom:10px;
+      font-size:15px;
+    }
+
+    .stat-card p{
+      font-size:24px;
+      font-weight:bold;
+    }
+
+    .recommendations{
+      margin-top:25px;
+    }
+
+    .recommendations ul{
+      margin-top:12px;
+      padding-left:20px;
+    }
+
+    .recommendations li{
+      margin-bottom:10px;
+      color:#d0e0e8;
+      line-height:1.4;
+    }
+
+    /* RIGHT */
+
+    .right-panel{
+      background:#d9d9d9;
+      overflow:auto;
+      position:relative;
+    }
+
+    .diagram-toolbar{
+      position:sticky;
+      top:0;
+      background:white;
+      padding:12px 20px;
+      z-index:10;
+      border-bottom:1px solid #ccc;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .diagram-toolbar h2{
+      color:black;
+    }
+
+    .zoom-controls{
+      display:flex;
+      gap:10px;
+    }
+
+    .zoom-controls button{
+      padding:8px 16px;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      background:#0d6efd;
+      color:white;
+      font-weight:bold;
+    }
+
+    .diagram-wrapper{
+      width:2200px;
+      height:1800px;
+      padding:30px;
+      transform-origin:top left;
+    }
+
+    svg{
+      width:100%;
+      height:100%;
+      background:white;
+      border:2px solid #999;
+    }
+
+    .wire{
+      stroke:black;
+      stroke-width:2.5;
+      fill:none;
+    }
+
+    .busbar{
+      stroke:black;
+      stroke-width:6;
+    }
+
+    .label{
+      fill:black;
+      font-size:16px;
+    }
+
+    .small-label{
+      fill:black;
+      font-size:13px;
+    }
+
+    .breaker{
+      fill:white;
+      stroke:black;
+      stroke-width:2;
+    }
+
+    .title-label{
+      fill:black;
+      font-size:26px;
+      font-weight:bold;
+    }
+
+    .sub-title{
+      fill:#0d6efd;
+      font-size:18px;
+      font-weight:bold;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- LEFT -->
+
+  <div class="left-panel">
+
+    <div class="title">
+
+      <h1>⚡ AutoSLD</h1>
+
+      <p>
+        Professional Residential SLD Generator
+      </p>
+
+    </div>
+
+    <h2 class="section-title">
+      Add Appliance
+    </h2>
+
+    <div class="input-group">
+
+      <label>Room</label>
+
+      <select id="room">
+
+        <option value="">Select Room</option>
+
+        <option>Living Room</option>
+        <option>Bedroom</option>
+        <option>Kitchen</option>
+        <option>Bathroom</option>
+        <option>Dining Room</option>
+        <option>Office Room</option>
+        <option>Garage</option>
+
+      </select>
+
+    </div>
+
+    <div class="input-group">
+
+      <label>Appliance</label>
+
+      <select id="appliance" onchange="updateDetails()">
+
+        <option value="">Select Appliance</option>
+
+      </select>
+
+    </div>
+
+    <div class="input-group">
+
+      <label>Power Rating</label>
+
+      <input type="text" id="power" readonly>
+
+    </div>
+
+    <div class="input-group">
+
+      <label>Detected Circuit Type</label>
+
+      <input type="text" id="category" readonly>
+
+    </div>
+
+    <button class="btn" onclick="addAppliance()">
+
+      Add To System
+
+    </button>
+
+    <div class="appliance-list" id="applianceList"></div>
+
+    <div class="stats">
+
+      <div class="stat-card">
+
+        <h3>Total Load</h3>
+
+        <p id="totalLoad">0 W</p>
+
+      </div>
+
+      <div class="stat-card">
+
+        <h3>Total Current</h3>
+
+        <p id="totalCurrent">0 A</p>
+
+      </div>
+
+      <div class="stat-card">
+
+        <h3>Main Breaker</h3>
+
+        <p id="mainMCB">6A</p>
+
+      </div>
+
+    </div>
+
+    <div class="recommendations">
+
+      <h2 class="section-title">
+
+        Protection Suggestions
+
+      </h2>
+
+      <ul id="recommendationList">
+
+        <li>No recommendations yet.</li>
+
+      </ul>
+
+    </div>
+
+  </div>
+
+  <!-- RIGHT -->
+
+  <div class="right-panel">
+
+    <div class="diagram-toolbar">
+
+      <h2>Professional SLD Area</h2>
+
+      <div class="zoom-controls">
+
+        <button onclick="zoomIn()">+</button>
+
+        <button onclick="zoomOut()">-</button>
+
+        <button onclick="generateSLD()">
+          Generate
+        </button>
+
+      </div>
+
+    </div>
+
+    <div class="diagram-wrapper" id="diagramWrapper">
+
+      <svg id="sld"></svg>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+  let zoomLevel = 1;
+
+  function zoomIn(){
+
+    zoomLevel += 0.1;
+
+    document.getElementById("diagramWrapper")
+      .style.transform = `scale(${zoomLevel})`;
+
+  }
+
+  function zoomOut(){
+
+    zoomLevel -= 0.1;
+
+    if(zoomLevel < 0.5){
+
+      zoomLevel = 0.5;
+
+    }
+
+    document.getElementById("diagramWrapper")
+      .style.transform = `scale(${zoomLevel})`;
+
+  }
+
+  const database = [
+
+    {
+      name:"LED Bulb",
+      power:12,
+      category:"Lighting Circuit"
+    },
+
+    {
+      name:"Tube Light",
+      power:40,
+      category:"Lighting Circuit"
+    },
+
+    {
+      name:"Ceiling Fan",
+      power:75,
+      category:"Lighting Circuit"
+    },
+
+    {
+      name:"Television",
+      power:120,
+      category:"Power Circuit"
+    },
+
+    {
+      name:"Laptop",
+      power:90,
+      category:"Power Circuit"
+    },
+
+    {
+      name:"Desktop Computer",
+      power:300,
+      category:"Power Circuit"
+    },
+
+    {
+      name:"Refrigerator",
+      power:250,
+      category:"Power Circuit"
+    },
+
+    {
+      name:"Microwave Oven",
+      power:1200,
+      category:"Heavy Load Circuit"
+    },
+
+    {
+      name:"Induction Stove",
+      power:1800,
+      category:"Heavy Load Circuit"
+    },
+
+    {
+      name:"Air Conditioner",
+      power:1500,
+      category:"Dedicated AC Circuit"
+    },
+
+    {
+      name:"Water Heater",
+      power:2000,
+      category:"Dedicated Heater Circuit"
+    },
+
+    {
+      name:"Water Pump",
+      power:1000,
+      category:"Motor Circuit"
+    }
+
+  ];
+
+  const applianceDropdown =
+    document.getElementById("appliance");
+
+  database.forEach(item=>{
+
+    applianceDropdown.innerHTML += `
+
+      <option value="${item.name}">
+        ${item.name}
+      </option>
+
+    `;
+
+  });
+
+  function updateDetails(){
+
+    const applianceName =
+      document.getElementById("appliance").value;
+
+    const appliance =
+      database.find(
+        item => item.name === applianceName
+      );
+
+    if(appliance){
+
+      document.getElementById("power").value =
+        appliance.power + " W";
+
+      document.getElementById("category").value =
+        appliance.category;
+
+    }
+
+  }
+
+  let appliances = [];
+
+  function addAppliance(){
+
+    const room =
+      document.getElementById("room").value;
+
+    const applianceName =
+      document.getElementById("appliance").value;
+
+    const appliance =
+      database.find(
+        item => item.name === applianceName
+      );
+
+    if(!room || !appliance){
+
+      alert("Select Room and Appliance");
+      return;
+
+    }
+
+    appliances.push({
+
+      room:room,
+      applianceName:appliance.name,
+      power:appliance.power,
+      category:appliance.category
+
+    });
+
+    renderAppliances();
+
+    calculateSystem();
+
+  }
+
+  function renderAppliances(){
+
+    const list =
+      document.getElementById("applianceList");
+
+    list.innerHTML = "";
+
+    appliances.forEach(item=>{
+
+      list.innerHTML += `
+
+        <div class="appliance-card">
+
+          <h3>${item.applianceName}</h3>
+
+          <p>📍 ${item.room}</p>
+
+          <p>⚡ ${item.power} W</p>
+
+          <p>🔌 ${item.category}</p>
+
+        </div>
+
+      `;
+
+    });
+
+  }
+
+  function calculateSystem(){
+
+    let totalLoad = 0;
+
+    appliances.forEach(item=>{
+
+      totalLoad += item.power;
+
+    });
+
+    const current = totalLoad / 230;
+
+    let mainMCB = 6;
+
+    if(current > 10) mainMCB = 16;
+    if(current > 20) mainMCB = 32;
+    if(current > 40) mainMCB = 63;
+
+    document.getElementById("totalLoad")
+      .innerText = totalLoad + " W";
+
+    document.getElementById("totalCurrent")
+      .innerText = current.toFixed(2) + " A";
+
+    document.getElementById("mainMCB")
+      .innerText = mainMCB + " A";
+
+    generateRecommendations(current,totalLoad);
+
+  }
+
+  function generateRecommendations(current,load){
+
+    const list =
+      document.getElementById("recommendationList");
+
+    list.innerHTML = "";
+
+    let rec = [];
+
+    rec.push(
+      "Lighting circuits should use 6A SP MCB with 1.5 sq.mm wire"
+    );
+
+    rec.push(
+      "Power circuits should use 16A SP MCB with 2.5 sq.mm wire"
+    );
+
+    rec.push(
+      "Heavy loads require dedicated radial circuits"
+    );
+
+    rec.push(
+      "30mA RCCB protection recommended"
+    );
+
+    if(load > 5000){
+
+      rec.push(
+        "63A Main incomer recommended"
+      );
+
+    }
+
+    rec.forEach(item=>{
+
+      list.innerHTML += `
+
+        <li>${item}</li>
+
+      `;
+
+    });
+
+  }
+
+  function drawBreaker(x,y,label){
+
+    return `
+
+      <line x1="${x}" y1="${y}" x2="${x}" y2="${y+25}"
+        class="wire"/>
+
+      <rect x="${x-18}" y="${y+25}"
+        width="36"
+        height="36"
+        class="breaker"/>
+
+      <text x="${x}"
+        y="${y+49}"
+        text-anchor="middle"
+        class="label">
+
+        52
+
+      </text>
+
+      <text x="${x+35}"
+        y="${y+50}"
+        class="label">
+
+        ${label}
+
+      </text>
+
+      <line x1="${x}"
+        y1="${y+61}"
+        x2="${x}"
+        y2="${y+100}"
+        class="wire"/>
+
+    `;
+
+  }
+
+  function drawLoad(x,y,name,power){
+
+    return `
+
+      <line x1="${x}"
+        y1="${y}"
+        x2="${x}"
+        y2="${y+40}"
+        class="wire"/>
+
+      <circle cx="${x}"
+        cy="${y+65}"
+        r="22"
+        stroke="black"
+        stroke-width="2"
+        fill="white"/>
+
+      <text x="${x+35}"
+        y="${y+60}"
+        class="small-label">
+
+        ${name}
+
+      </text>
+
+      <text x="${x+35}"
+        y="${y+80}"
+        class="small-label">
+
+        ${power} W
+
+      </text>
+
+    `;
+
+  }
+
+  function generateSLD(){
+
+    const svg =
+      document.getElementById("sld");
+
+    svg.innerHTML = "";
+
+    svg.innerHTML += `
+
+      <text x="700"
+        y="60"
+        class="title-label">
+
+        PROFESSIONAL RESIDENTIAL SINGLE LINE DIAGRAM
+
+      </text>
+
+      <line x1="1100"
+        y1="100"
+        x2="1100"
+        y2="180"
+        class="wire"/>
+
+    `;
+
+    svg.innerHTML += drawBreaker(
+      1100,
+      180,
+      "MAIN MCCB"
+    );
+
+    svg.innerHTML += `
+
+      <line x1="1100"
+        y1="280"
+        x2="1100"
+        y2="360"
+        class="wire"/>
+
+      <rect x="1075"
+        y="360"
+        width="50"
+        height="50"
+        class="breaker"/>
+
+      <text x="1140"
+        y="390"
+        class="label">
+
+        RCCB 30mA
+
+      </text>
+
+      <line x1="1100"
+        y1="410"
+        x2="1100"
+        y2="520"
+        class="wire"/>
+
+      <line x1="300"
+        y1="520"
+        x2="1900"
+        y2="520"
+        class="busbar"/>
+
+      <text x="1930"
+        y="525"
+        class="label">
+
+        BUSBAR
+
+      </text>
+
+    `;
+
+    const groupedCircuits = {};
+
+    appliances.forEach(item=>{
+
+      if(!groupedCircuits[item.category]){
+
+        groupedCircuits[item.category] = [];
+
+      }
+
+      groupedCircuits[item.category]
+        .push(item);
+
+    });
+
+    let startX = 350;
+
+    let circuitIndex = 0;
+
+    for(let circuit in groupedCircuits){
+
+      const x = startX + (circuitIndex * 320);
+
+      svg.innerHTML += `
+
+        <line x1="${x}"
+          y1="520"
+          x2="${x}"
+          y2="620"
+          class="wire"/>
+
+      `;
+
+      let breakerRating = "6A";
+
+      if(circuit.includes("Power"))
+        breakerRating = "16A";
+
+      if(circuit.includes("Heavy"))
+        breakerRating = "20A";
+
+      if(circuit.includes("Dedicated"))
+        breakerRating = "20A";
+
+      if(circuit.includes("Motor"))
+        breakerRating = "25A";
+
+      svg.innerHTML += `
+
+        <rect x="${x-20}"
+          y="620"
+          width="40"
+          height="40"
+          class="breaker"/>
+
+        <text x="${x}"
+          y="645"
+          text-anchor="middle"
+          class="small-label">
+
+          ${breakerRating}
+
+        </text>
+
+        <text x="${x+40}"
+          y="645"
+          class="small-label">
+
+          ${circuit}
+
+        </text>
+
+        <line x1="${x}"
+          y1="660"
+          x2="${x}"
+          y2="760"
+          class="wire"/>
+
+      `;
+
+      let loadY = 760;
+
+      groupedCircuits[circuit]
+        .forEach(load=>{
+
+        svg.innerHTML += drawLoad(
+
+          x,
+          loadY,
+          load.applianceName,
+          load.power
+
+        );
+
+        loadY += 150;
+
+      });
+
+      circuitIndex++;
+
+    }
+
+  }
+
+</script>
+
+</body>
+
+</html>
